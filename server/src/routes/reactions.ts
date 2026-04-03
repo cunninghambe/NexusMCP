@@ -6,7 +6,6 @@ import { authenticate } from "../middleware/auth.js";
 import { logActivity } from "../utils/helpers.js";
 
 const router = Router();
-const COMPANY_ID = "91d80478-1fd3-4025-8ec1-5bf3aed65665";
 
 router.use(authenticate);
 
@@ -80,7 +79,7 @@ router.post("/:messageId/reactions", async (req: Request, res: Response) => {
 
     await logActivity({
       actor,
-      companyId: COMPANY_ID,
+      companyId: req.actor!.companyId,
       action: "reaction.added",
       entityType: "reaction",
       entityId: inserted[0].id,
@@ -136,7 +135,7 @@ router.delete(
 
       await logActivity({
         actor,
-        companyId: COMPANY_ID,
+        companyId: req.actor!.companyId,
         action: "reaction.removed",
         entityType: "reaction",
         entityId: messageId,

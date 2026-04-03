@@ -13,6 +13,8 @@ const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 
 function authHeaders(): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const key = import.meta.env.VITE_AGENT_API_KEY;
+  if (key) headers['Authorization'] = `Bearer ${key}`;
   return headers;
 }
 

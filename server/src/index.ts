@@ -10,7 +10,7 @@ import { createServer } from "http";
 import { parse } from "url";
 import { v4 as uuidv4 } from "uuid";
 import { pool } from "./db.js";
-import { channelConnections, wsMeta } from "./ws.js";
+import { setupAuthenticatedWS } from "./websocket.js";
 import channelsRouter from "./routes/channels.js";
 import messagesRouter from "./routes/messages.js";
 import reactionsRouter from "./routes/reactions.js";

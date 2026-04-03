@@ -19,14 +19,12 @@ import {
   authUsers,
 } from "../db.js";
 import { eq, and, isNull, or, inArray } from "drizzle-orm";
-import { authenticate, requireCompany } from "../middleware/auth.js";
+import { authenticate } from "../middleware/auth.js";
 import { logActivity } from "../utils/helpers.js";
 
 const router = Router();
-const COMPANY_ID = "91d80478-1fd3-4025-8ec1-5bf3aed65665";
 
 router.use(authenticate);
-router.use(requireCompany(COMPANY_ID));
 
 // --- Validation schemas ---
 
@@ -83,7 +81,7 @@ async function findChannel(channelId: string) {
     .where(
       and(
         eq(channels.id, channelId),
-        eq(channels.companyId, COMPANY_ID),
+        eq(channels.companyId, req.actor!.companyId),
         isNull(channels.deletedAt)
       )
     )
@@ -290,7 +288,7 @@ router.post("/:channelId/members", async (req: Request, res: Response) => {
 
     await logActivity({
       actor,
-      companyId: COMPANY_ID,
+      companyId: req.actor!.companyId,
       action: "channel.members.added",
       entityType: "channel",
       entityId: channelId,
@@ -359,7 +357,7 @@ router.patch(
 
       await logActivity({
         actor,
-        companyId: COMPANY_ID,
+        companyId: req.actor!.companyId,
         action: "channel.member.role_updated",
         entityType: "channel",
         entityId: channelId,
@@ -421,7 +419,7 @@ router.delete(
 
       await logActivity({
         actor,
-        companyId: COMPANY_ID,
+        companyId: req.actor!.companyId,
         action: "channel.member.removed",
         entityType: "channel",
         entityId: channelId,
@@ -467,7 +465,7 @@ router.delete("/:channelId/members/me", async (req: Request, res: Response) => {
 
     await logActivity({
       actor,
-      companyId: COMPANY_ID,
+      companyId: req.actor!.companyId,
       action: "channel.member.left",
       entityType: "channel",
       entityId: channelId,

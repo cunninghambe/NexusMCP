@@ -7,7 +7,6 @@ import { broadcastToChannel } from "../index.js";
 import { logActivity, getNextSequenceNum } from "../utils/helpers.js";
 
 const router = Router();
-const COMPANY_ID = "91d80478-1fd3-4025-8ec1-5bf3aed65665";
 
 router.use(authenticate);
 
@@ -44,7 +43,7 @@ router.get("/:channelId/messages", async (req: Request, res: Response) => {
       .where(
         and(
           eq(channels.id, channelId),
-          eq(channels.companyId, COMPANY_ID),
+          eq(channels.companyId, req.actor!.companyId),
           isNull(channels.deletedAt)
         )
       )
@@ -160,7 +159,7 @@ router.post("/:channelId/messages", async (req: Request, res: Response) => {
       .where(
         and(
           eq(channels.id, channelId),
-          eq(channels.companyId, COMPANY_ID),
+          eq(channels.companyId, req.actor!.companyId),
           isNull(channels.deletedAt)
         )
       )
@@ -239,7 +238,7 @@ router.post("/:channelId/messages", async (req: Request, res: Response) => {
 
     await logActivity({
       actor,
-      companyId: COMPANY_ID,
+      companyId: req.actor!.companyId,
       action: "message.sent",
       entityType: "message",
       entityId: newMessage.id,
@@ -331,7 +330,7 @@ router.patch(
 
       await logActivity({
         actor,
-        companyId: COMPANY_ID,
+        companyId: req.actor!.companyId,
         action: "message.edited",
         entityType: "message",
         entityId: id,
@@ -389,7 +388,7 @@ router.delete(
 
       await logActivity({
         actor,
-        companyId: COMPANY_ID,
+        companyId: req.actor!.companyId,
         action: "message.deleted",
         entityType: "message",
         entityId: id,

@@ -7,11 +7,10 @@ import {
   agents,
 } from "../db.js";
 import { eq, and, isNull, asc } from "drizzle-orm";
-import { authenticate, requireCompany } from "../middleware/auth.js";
+import { authenticate } from "../middleware/auth.js";
 import { logActivity } from "../utils/helpers.js";
 
 const router = Router();
-const COMPANY_ID = "91d80478-1fd3-4025-8ec1-5bf3aed65665";
 
 // Utility: safe param extraction
 function paramId(req: Request, key: string): string {
@@ -37,7 +36,6 @@ const updateChannelSchema = z.object({
 
 // Apply auth middleware
 router.use(authenticate);
-router.use(requireCompany(COMPANY_ID));
 
 // GET /api/channels - List accessible channels
 router.get("/", async (_req: Request, res: Response) => {
@@ -56,7 +54,7 @@ router.get("/", async (_req: Request, res: Response) => {
       .from(channels)
       .where(
         and(
-          eq(channels.companyId, COMPANY_ID),
+          eq(channels.companyId, req.actor!.companyId),
           isNull(channels.deletedAt),
           eq(channels.archived, false)
         )
@@ -81,7 +79,7 @@ router.get("/:id", async (req: Request, res: Response) => {
       .where(
         and(
           eq(channels.id, id),
-          eq(channels.companyId, COMPANY_ID),
+          eq(channels.companyId, req.actor!.companyId),
           isNull(channels.deletedAt)
         )
       )
@@ -132,7 +130,7 @@ router.post("/", async (req: Request, res: Response) => {
     const inserted = await db
       .insert(channels)
       .values({
-        companyId: COMPANY_ID,
+        companyId: req.actor!.companyId,
         name,
         slug,
         channelType,
@@ -183,7 +181,7 @@ router.post("/", async (req: Request, res: Response) => {
 
     await logActivity({
       actor,
-      companyId: COMPANY_ID,
+      companyId: req.actor!.companyId,
       action: "channel.created",
       entityType: "channel",
       entityId: newChannel.id,
@@ -218,7 +216,7 @@ router.patch("/:id", async (req: Request, res: Response) => {
       .where(
         and(
           eq(channels.id, id),
-          eq(channels.companyId, COMPANY_ID),
+          eq(channels.companyId, req.actor!.companyId),
           isNull(channels.deletedAt)
         )
       )
@@ -259,7 +257,7 @@ router.patch("/:id", async (req: Request, res: Response) => {
 
     await logActivity({
       actor,
-      companyId: COMPANY_ID,
+      companyId: req.actor!.companyId,
       action: "channel.updated",
       entityType: "channel",
       entityId: id,

@@ -20,7 +20,9 @@ export function requestMetrics(
     const status = res.statusCode;
 
     // Set response time header for monitoring tools
-    res.set("X-Response-Time", `${Math.round(duration)}ms`);
+    if (!res.headersSent) {
+      res.set("X-Response-Time", `${Math.round(duration)}ms`);
+    }
 
     // Log structured metrics using the structured logger
     logger.request(`${method} ${path} ${status}`, {

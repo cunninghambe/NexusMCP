@@ -31,7 +31,6 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile.dev
-      target: development
     container_name: slack-ai-server
     restart: unless-stopped
     depends_on:
