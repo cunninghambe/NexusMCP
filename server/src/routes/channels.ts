@@ -38,7 +38,7 @@ const updateChannelSchema = z.object({
 router.use(authenticate);
 
 // GET /api/channels - List accessible channels
-router.get("/", async (_req: Request, res: Response) => {
+router.get("/", async (req: Request, res: Response) => {
   try {
     const results = await db
       .select({
