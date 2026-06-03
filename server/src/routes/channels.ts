@@ -92,6 +92,32 @@ router.get("/:id", async (req: Request, res: Response) => {
 
     const channel = rows[0];
 
+    // BOLA fix: a private channel must not be readable by a non-member. Without
+    // this, any agent in the company could read a private channel's metadata AND
+    // its full member roster by id. Mirrors the membership gate already enforced
+    // on GET /:id/messages. Returns 404 (not 403) so non-members cannot even
+    // confirm the channel exists — identical to the not-in-company response above.
+    if (channel.channelType === "private" || channel.channelType === "group_dm") {
+      const membershipRows = await db
+        .select()
+        .from(channelMemberships)
+        .where(
+          and(
+            eq(channelMemberships.channelId, channel.id),
+            req.actor!.kind === "agent"
+              ? eq(channelMemberships.agentId, req.actor!.id)
+              : eq(channelMemberships.userId, req.actor!.id),
+            isNull(channelMemberships.leftAt)
+          )
+        )
+        .limit(1);
+
+      if (membershipRows.length === 0) {
+        res.status(404).json({ error: "Channel not found" });
+        return;
+      }
+    }
+
     // Get memberships
     const memberships = await db
       .select({
